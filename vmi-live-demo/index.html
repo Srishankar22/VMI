@@ -125,20 +125,21 @@
 
     /* ─── NOTICE ─────────────────────────────────── */
     .notice {
-      background: rgba(251,191,36,0.07);
-      border: 0.5px solid rgba(251,191,36,0.25);
-      border-radius: 8px;
-      padding: 11px 18px;
-      font-size: 0.8rem;
-      color: #fcd34d;
+      background: rgba(59,130,246,0.06);
+      border: 0.5px solid rgba(59,130,246,0.2);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 0.82rem;
+      color: var(--muted);
       max-width: 900px;
       margin: 0 auto 28px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .notice svg { flex-shrink: 0; }
+    .notice strong { color: var(--text); font-weight: 500; }
 
     /* ─── CONTAINER ──────────────────────────────── */
     .container {
@@ -1087,23 +1088,23 @@
   <!-- STAT STRIP -->
   <div class="stat-strip reveal">
     <div class="stat-cell">
-      <span class="stat-num">90.1%</span>
+      <span class="stat-num" data-target="90.1" data-suffix="%">0%</span>
       <span class="stat-label">CV F1 Score</span>
     </div>
     <div class="stat-cell">
-      <span class="stat-num">414</span>
+      <span class="stat-num" data-target="414" data-suffix="">0</span>
       <span class="stat-label">Attacked Conversations</span>
     </div>
     <div class="stat-cell">
-      <span class="stat-num">27</span>
+      <span class="stat-num" data-target="27" data-suffix="">0</span>
       <span class="stat-label">Turns Per Dialogue</span>
     </div>
     <div class="stat-cell">
-      <span class="stat-num">9</span>
+      <span class="stat-num" data-target="9" data-suffix="">0</span>
       <span class="stat-label">Drift Features</span>
     </div>
     <div class="stat-cell">
-      <span class="stat-num">87.9%</span>
+      <span class="stat-num" data-target="87.9" data-suffix="%">0%</span>
       <span class="stat-label">Test F1 Score</span>
     </div>
   </div>
@@ -1257,11 +1258,11 @@
 
   <div class="notice">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <circle cx="8" cy="8" r="7" stroke="#fbbf24" stroke-width="1.2"/>
-      <line x1="8" y1="5" x2="8" y2="9" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"/>
-      <circle cx="8" cy="11.5" r="0.7" fill="#fbbf24"/>
+      <circle cx="8" cy="8" r="7" stroke="#3b82f6" stroke-width="1.2"/>
+      <line x1="8" y1="7" x2="8" y2="11" stroke="#3b82f6" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="8" cy="4.5" r="0.7" fill="#3b82f6"/>
     </svg>
-    <span><strong>Note:</strong> Conversation generation takes 5–10 minutes (Qwen2.5-VL-7B running on A100 GPU via Modal). Please be patient after clicking Analyse.</span>
+    <span><strong>Processing time:</strong> Conversation generation takes 5–10 minutes — Qwen2.5-VL-7B is running on an A100 GPU via Modal. Please remain on this page after clicking Analyse.</span>
   </div>
 
   <!-- UPLOAD -->
@@ -1387,7 +1388,50 @@
     setTimeout(observeReveals, 50);
   }
 
-  document.addEventListener('DOMContentLoaded', observeReveals);
+  document.addEventListener('DOMContentLoaded', () => {
+    observeReveals();
+    runStatCounters();
+  });
+
+  function runStatCounters() {
+    const duration = 2000;
+    const fps = 18;
+    const totalFrames = (duration / 1000) * fps;
+
+    document.querySelectorAll('.stat-num[data-target]').forEach((el, idx) => {
+      const target = parseFloat(el.dataset.target);
+      const suffix = el.dataset.suffix || '';
+      const isDecimal = el.dataset.target.includes('.');
+      let frame = 0;
+
+      setTimeout(() => {
+        const timer = setInterval(() => {
+          frame++;
+          const progress = frame / totalFrames;
+
+          if (frame < totalFrames * 0.75) {
+            // scramble phase — show random numbers near target
+            const rand = Math.random() * target * 1.4;
+            el.textContent = (isDecimal ? rand.toFixed(1) : Math.floor(rand)) + suffix;
+          } else {
+            // ease-in phase — converge to final value
+            const eased = easeOut(progress);
+            const current = eased * target;
+            el.textContent = (isDecimal ? current.toFixed(1) : Math.floor(current)) + suffix;
+          }
+
+          if (frame >= totalFrames) {
+            clearInterval(timer);
+            el.textContent = (isDecimal ? target.toFixed(1) : target) + suffix;
+          }
+        }, 1000 / fps);
+      }, idx * 80);
+    });
+  }
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
 
   let selectedFile = null;
   let resultData = null;
