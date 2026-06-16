@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
+
+# Model files
+*.bin
+*.pt
+*.pth
+*.onnx
+*.pkl
+
+# Environment variables
+.env
