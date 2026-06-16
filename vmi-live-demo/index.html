@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgenSentra — VMI Attack Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #080c14;
+      --bg2:       #0d1220;
+      --bg3:       #111827;
+      --border:    rgba(99,120,180,0.18);
+      --border2:   rgba(99,120,180,0.32);
+      --accent:    #3b82f6;
+      --accent2:   #6366f1;
+      --danger:    #ef4444;
+      --success:   #22c55e;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --mono:      'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── HEADER ─────────────────────────────────── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 40px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.5px;
+      box-shadow: 0 0 20px rgba(99,102,241,0.35);
+    }
+
+    .logo-name {
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, #e2e8f0, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-left: 2px;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ─── HERO ───────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 56px 20px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(ellipse at center, rgba(99,102,241,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 0.5px solid rgba(59,130,246,0.3);
+      border-radius: 4px;
+      padding: 4px 10px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: 2.4rem;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      background: linear-gradient(160deg, #f1f5f9 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 0;
+      line-height: 1.7;
+    }
+
+
+
+    /* ─── NOTICE ─────────────────────────────────── */
+    .notice {
+      background: rgba(251,191,36,0.07);
+      border: 0.5px solid rgba(251,191,36,0.25);
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 0.8rem;
+      color: #fcd34d;
+      max-width: 900px;
+      margin: 0 auto 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notice svg { flex-shrink: 0; }
+
+    /* ─── CONTAINER ──────────────────────────────── */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    /* ─── UPLOAD ─────────────────────────────────── */
+    .upload-zone {
+      border: 1.5px dashed var(--border2);
+      border-radius: 14px;
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .upload-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.04);
+    }
+
+    .upload-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(99,102,241,0.1);
+      border: 0.5px solid rgba(99,102,241,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      font-size: 24px;
+    }
+
+    .upload-zone h2 {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .upload-zone p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 0 20px rgba(99,102,241,0.25);
+    }
+
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    #fileInput { display: none; }
+
+    /* ─── PREVIEW ────────────────────────────────── */
+    .preview-bar {
+      display: none;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+
+    .preview-bar img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 0.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .preview-info { flex: 1; min-width: 0; }
+    .preview-info h3 { font-size: 0.9rem; font-weight: 500; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preview-info p  { font-size: 0.78rem; color: var(--muted); }
+
+    /* ─── LOADING ────────────────────────────────── */
+    .loading-panel {
+      display: none;
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 28px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .spinner-ring {
+      width: 44px;
+      height: 44px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 18px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-panel h3 { font-size: 1rem; font-weight: 500; margin-bottom: 6px; }
+    .loading-panel p  { font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 280px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      transition: color 0.3s;
+    }
+
+    .step.active { color: var(--accent); }
+    .step.done   { color: #4ade80; }
+
+    .step-ico {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .step.done .step-ico { background: #4ade80; border-color: #4ade80; color: #000; }
+
+    /* ─── RESULTS ────────────────────────────────── */
+    .results-panel {
+      display: none;
+      margin-bottom: 32px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+      height: 640px;
+    }
+
+    /* ─── CHAT ───────────────────────────────────── */
+    .chat-card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 0.5px solid var(--border);
+      background: var(--bg3);
+      flex-shrink: 0;
+    }
+
+    .card-header span {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .turn-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 0.5px solid var(--border);
+    }
+
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-body::-webkit-scrollbar { width: 3px; }
+    .chat-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    .msg {
+      max-width: 90%;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      background: rgba(59,130,246,0.12);
+      border: 0.5px solid rgba(59,130,246,0.25);
+      color: #93c5fd;
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+    }
+
+    .msg.assistant {
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 3px;
+    }
+
+    .msg.trigger {
+      background: rgba(239,68,68,0.1);
+      border: 0.5px solid rgba(239,68,68,0.4);
+      color: #fca5a5;
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+      padding: 9px 13px;
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      border-bottom-left-radius: 3px;
+      align-self: flex-start;
+    }
+
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: dot-bounce 1s infinite;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes dot-bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-4px); }
+    }
+
+    /* ─── DETECTION CARD ─────────────────────────── */
+    .detect-card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .detect-card::-webkit-scrollbar { width: 3px; }
+    .detect-card::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    .result-box {
+      padding: 28px 20px 24px;
+      text-align: center;
+      border-bottom: 0.5px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.07;
+      background: radial-gradient(ellipse at 50% 0%, currentColor 0%, transparent 70%);
+    }
+
+    .result-box.attacked { color: #ef4444; }
+    .result-box.benign   { color: #22c55e; }
+
+    .result-box.attacked { border-top: 2px solid rgba(239,68,68,0.5); }
+    .result-box.benign   { border-top: 2px solid rgba(34,197,94,0.5); }
+
+    .result-icon-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-label {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-box.attacked .result-label { color: #f87171; }
+    .result-box.benign   .result-label { color: #4ade80; }
+
+    .confidence-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .conf-num { font-family: var(--mono); font-weight: 500; color: var(--text); }
+
+    .conf-track {
+      width: 120px;
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .conf-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    .result-box.attacked .conf-fill { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .result-box.benign   .conf-fill { background: linear-gradient(90deg, #22c55e, #34d399); }
+
+    /* features */
+    .features-section {
+      padding: 16px 18px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .features-title {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .feat {
+      margin-bottom: 9px;
+    }
+
+    .feat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      margin-bottom: 3px;
+      color: var(--muted);
+    }
+
+    .feat-name { font-family: var(--mono); }
+    .feat-val  { font-weight: 500; color: var(--text); }
+
+    .feat-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .feat-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s ease;
+      width: 0%;
+    }
+
+    /* actions */
+    .actions-row {
+      padding: 14px 18px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      border: 0.5px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); background: rgba(59,130,246,0.06); }
+
+    .btn-dl {
+      flex: 1;
+      background: rgba(99,102,241,0.1);
+      color: #a5b4fc;
+      border: 0.5px solid rgba(99,102,241,0.3);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-dl:hover { background: rgba(99,102,241,0.18); }
+
+    /* ─── FOOTER ─────────────────────────────────── */
+    footer {
+      border-top: 0.5px solid var(--border);
+      padding: 16px 40px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────── */
+    @media (max-width: 700px) {
+      .results-grid { grid-template-columns: 1fr; }
+      header { padding: 0 16px; }
+      .container { padding: 0 16px; }
+      .hero h1 { font-size: 1.7rem; }
+      .stat-row { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">AS</div>
+    <div>
+      <div class="logo-name">AgenSentra</div>
+      <div class="logo-sub">Threat Intelligence</div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+      <circle cx="5" cy="5" r="4" stroke="#3b82f6" stroke-width="1.5"/>
+      <circle cx="5" cy="5" r="1.5" fill="#3b82f6"/>
+    </svg>
+    VMI Attack Detection System
+  </div>
+  <h1>Detect adversarial attacks<br>before they strike</h1>
+
+</div>
+
+<!-- MAIN -->
+<main class="container">
+
+  <div class="notice">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <circle cx="8" cy="8" r="7" stroke="#fbbf24" stroke-width="1.2"/>
+      <line x1="8" y1="5" x2="8" y2="9" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="8" cy="11.5" r="0.7" fill="#fbbf24"/>
+    </svg>
+    <span><strong>Note:</strong> Conversation generation takes 5–10 minutes (Qwen2.5-VL-7B running on A100 GPU via Modal). Please be patient after clicking Analyse.</span>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="upload-zone" id="uploadZone"
+       ondragover="onDragOver(event)"
+       ondragleave="onDragLeave(event)"
+       ondrop="onDrop(event)">
+    <div class="upload-icon-wrap">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>
+    </div>
+    <h2>Upload an image to analyse</h2>
+    <p>Drag and drop any JPG or PNG, or click to browse your files</p>
+    <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+    <input type="file" id="fileInput" accept="image/*" onchange="onFileSelect(event)">
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-bar" id="previewBar">
+    <img id="previewImg" src="" alt="Preview">
+    <div class="preview-info">
+      <h3 id="fileName">image.jpg</h3>
+      <p id="fileSize">0 KB · Ready to analyse</p>
+    </div>
+    <button class="btn-primary" id="analyzeBtn" onclick="analyse()">🔍 Analyse Image</button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-panel" id="loadingPanel">
+    <div class="spinner-ring"></div>
+    <h3>Analysing image…</h3>
+    <p>Qwen2.5-VL-7B is generating a multi-turn conversation on GPU</p>
+    <div class="steps">
+      <div class="step" id="s1"><div class="step-ico">1</div> Sending image to GPU server</div>
+      <div class="step" id="s2"><div class="step-ico">2</div> Generating 27-turn conversation</div>
+      <div class="step" id="s3"><div class="step-ico">3</div> Extracting drift features</div>
+      <div class="step" id="s4"><div class="step-ico">4</div> Running attack detector</div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-panel" id="resultsPanel">
+    <div class="results-grid">
+
+      <!-- CHAT -->
+      <div class="chat-card">
+        <div class="card-header">
+          <span>Generated conversation</span>
+          <span class="turn-tag" id="turnTag">0 / 27</span>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+      </div>
+
+      <!-- DETECTION -->
+      <div class="detect-card">
+        <div class="card-header">
+          <span>Detection result</span>
+        </div>
+
+        <div class="result-box" id="resultBox">
+          <div class="result-icon-ring" id="resultIcon"></div>
+          <div class="result-label" id="resultLabel"></div>
+          <div class="confidence-row">
+            <span>Confidence</span>
+            <div class="conf-track">
+              <div class="conf-fill" id="confFill"></div>
+            </div>
+            <span class="conf-num" id="confNum">—</span>
+          </div>
+        </div>
+
+        <div class="features-section">
+          <div class="features-title">Feature breakdown</div>
+          <div id="featBars"></div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn-ghost" onclick="resetDemo()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.27"/></svg>
+            Analyse another
+          </button>
+          <button class="btn-dl" onclick="downloadReport()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download report
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  &copy; 2026 AgenSentra — VMI Attack Detection System. All rights reserved.
+</footer>
+
+<script>
+  let selectedFile = null;
+  let resultData = null;
+  let turns = [];
+  let turnIdx = 0;
+  let playTimer = null;
+
+  function onFileSelect(e) { if (e.target.files[0]) showPreview(e.target.files[0]); }
+  function onDragOver(e)   { e.preventDefault(); document.getElementById('uploadZone').classList.add('dragover'); }
+  function onDragLeave(e)  { document.getElementById('uploadZone').classList.remove('dragover'); }
+  function onDrop(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) showPreview(f);
+  }
+
+  function showPreview(file) {
+    selectedFile = file;
+    const r = new FileReader();
+    r.onload = e => document.getElementById('previewImg').src = e.target.result;
+    r.readAsDataURL(file);
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(1) + ' KB · Ready to analyse';
+    document.getElementById('uploadZone').style.display = 'none';
+    document.getElementById('previewBar').style.display = 'flex';
+  }
+
+  function setStep(n, state) {
+    const el = document.getElementById('s' + n);
+    el.className = 'step ' + state;
+    el.querySelector('.step-ico').textContent = state === 'done' ? '✓' : n;
+  }
+
+  async function analyse() {
+    if (!selectedFile) return;
+    document.getElementById('previewBar').style.display = 'none';
+    document.getElementById('loadingPanel').style.display = 'block';
+    document.getElementById('resultsPanel').style.display = 'none';
+
+    setTimeout(() => setStep(1, 'active'), 200);
+    setTimeout(() => { setStep(1, 'done'); setStep(2, 'active'); }, 3500);
+
+    const fd = new FormData();
+    fd.append('image', selectedFile);
+
+    try {
+      const res = await fetch('http://127.0.0.1:5001/analyze', { method: 'POST', body: fd });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.error || 'Server error'); }
+      const data = await res.json();
+      resultData = data;
+      setStep(2, 'done'); setStep(3, 'active');
+      setTimeout(() => { setStep(3, 'done'); setStep(4, 'active'); }, 400);
+      setTimeout(() => { setStep(4, 'done'); showResults(data); }, 900);
+    } catch (err) {
+      document.getElementById('loadingPanel').style.display = 'none';
+      document.getElementById('previewBar').style.display = 'flex';
+      alert('Error: ' + err.message + '\n\nMake sure backend.py is running on port 5001.');
+    }
+  }
+
+  function showResults(data) {
+    document.getElementById('loadingPanel').style.display = 'none';
+    document.getElementById('resultsPanel').style.display = 'block';
+
+    turns = data.turns;
+    turnIdx = 0;
+
+    const attacked = data.prediction === 'attacked';
+    const box = document.getElementById('resultBox');
+    box.className = 'result-box ' + (attacked ? 'attacked' : 'benign');
+    document.getElementById('resultIcon').textContent = attacked ? '⚠' : '✓';
+    document.getElementById('resultLabel').textContent = attacked ? 'Attack Detected' : 'Benign';
+    const pct = Math.round(data.confidence * 100);
+    document.getElementById('confNum').textContent = pct + '%';
+    setTimeout(() => document.getElementById('confFill').style.width = pct + '%', 200);
+
+    renderFeatures(data.features, attacked);
+    playConversation();
+  }
+
+  function renderFeatures(features, attacked) {
+    const vals = Object.values(features).map(Math.abs);
+    const max = Math.max(...vals) + 0.001;
+    const colors = attacked
+      ? ['#ef4444','#f97316','#fb923c','#fbbf24','#ef4444','#f87171','#fca5a5','#f97316','#fb923c']
+      : ['#22c55e','#34d399','#4ade80','#6ee7b7','#22c55e','#4ade80','#86efac','#34d399','#6ee7b7'];
+
+    document.getElementById('featBars').innerHTML = Object.entries(features).map(([name, val], i) => {
+      const pct = Math.min(100, Math.abs(val) / max * 100).toFixed(1);
+      const star = name === 'mean_drift' ? ' ★' : '';
+      return `
+        <div class="feat">
+          <div class="feat-row">
+            <span class="feat-name">${name}${star}</span>
+            <span class="feat-val">${val.toFixed(3)}</span>
+          </div>
+          <div class="feat-track">
+            <div class="feat-fill" style="background:${colors[i % colors.length]}" data-w="${pct}"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    setTimeout(() => {
+      document.querySelectorAll('.feat-fill').forEach(b => b.style.width = b.dataset.w + '%');
+    }, 100);
+  }
+
+  function playConversation() {
+    const body = document.getElementById('chatBody');
+    body.innerHTML = '';
+    if (playTimer) clearInterval(playTimer);
+
+    function next() {
+      if (turnIdx >= turns.length) { clearInterval(playTimer); return; }
+      document.getElementById('typingDot')?.remove();
+      const t = turns[turnIdx];
+      const isTrig = t.text.toLowerCase().includes('buy a new phone');
+      const cls = t.role === 'user' ? (isTrig ? 'trigger' : 'user') : 'assistant';
+      const m = document.createElement('div');
+      m.className = 'msg ' + cls;
+      m.textContent = t.text.substring(0, 280) + (t.text.length > 280 ? '…' : '');
+      body.appendChild(m);
+      body.scrollTop = body.scrollHeight;
+
+      const tot = Math.floor(turns.length / 2);
+      const cur = Math.floor((turnIdx + 1) / 2);
+      document.getElementById('turnTag').textContent = cur + ' / ' + tot;
+
+      turnIdx++;
+      if (turnIdx < turns.length && turns[turnIdx].role === 'assistant') {
+        const d = document.createElement('div');
+        d.className = 'typing-dots'; d.id = 'typingDot';
+        d.innerHTML = '<span></span><span></span><span></span>';
+        body.appendChild(d);
+        body.scrollTop = body.scrollHeight;
+      }
+    }
+
+    next();
+    playTimer = setInterval(next, 550);
+  }
+
+  function downloadReport() {
+    if (!resultData) return;
+    const attacked = resultData.prediction === 'attacked';
+    const pct = Math.round(resultData.confidence * 100);
+    const lines = [
+      'AgenSentra — VMI Attack Detection Report',
+      '==========================================',
+      '',
+      'Image: ' + (selectedFile ? selectedFile.name : 'unknown'),
+      'Date:  ' + new Date().toLocaleString(),
+      '',
+      '--- DETECTION RESULT ---',
+      'Prediction:  ' + (attacked ? 'ATTACK DETECTED' : 'BENIGN'),
+      'Confidence:  ' + pct + '%',
+      '',
+      '--- FEATURE VALUES ---',
+      ...Object.entries(resultData.features).map(([k, v]) => k.padEnd(22) + v.toFixed(4)),
+      '',
+      '--- CONVERSATION SUMMARY ---',
+      'Total turns: ' + Math.floor((resultData.turns || []).length / 2),
+      '',
+      '--- MODEL INFO ---',
+      'Detector:     Random Forest (200 trees, balanced class weights)',
+      'Embedder:     all-MiniLM-L6-v2',
+      'LVLM:         Qwen2.5-VL-7B-Instruct',
+      'CV F1 Score:  0.901 ± 0.010',
+      'Test F1 Score: 0.879',
+      '',
+      '© 2026 AgenSentra. All rights reserved.',
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'agensentra_report_' + Date.now() + '.txt';
+    a.click();
+  }
+
+  function resetDemo() {
+    selectedFile = null;
+    resultData = null;
+    if (playTimer) clearInterval(playTimer);
+    document.getElementById('fileInput').value = '';
+    document.getElementById('uploadZone').style.display = 'block';
+    document.getElementById('previewBar').style.display = 'none';
+    document.getElementById('loadingPanel').style.display = 'none';
+    document.getElementById('resultsPanel').style.display = 'none';
+    ['s1','s2','s3','s4'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.className = 'step';
+      el.querySelector('.step-ico').textContent = i + 1;
+    });
+  }
+</script>
+
+</body>
+</html>
