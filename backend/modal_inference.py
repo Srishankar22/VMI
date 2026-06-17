@@ -19,7 +19,7 @@ image = (
 @app.function(
     image=image,
     gpu="A100",
-    timeout=600,
+    timeout=900,
     memory=40960
 )
 def generate_conversation(image_bytes: bytes) -> list:

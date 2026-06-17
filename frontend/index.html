@@ -6,6 +6,7 @@
   <title>AgenSentra — VMI Attack Detection</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -660,9 +661,9 @@
 
     /* ─── HOME PAGE ──────────────────────────────── */
     .home-page { display: none; }
-    .home-page.active { display: block; }
+    .home-page.active { display: block; flex: 1; }
     .analyze-page { display: none; }
-    .analyze-page.active { display: block; }
+    .analyze-page.active { display: block; flex: 1; }
 
     /* home hero */
     .home-hero {
@@ -715,7 +716,7 @@
 
     .home-hero .subtitle {
       font-size: 1rem;
-      color: var(--muted);
+      color: #cbd5e1;
       max-width: 560px;
       margin: 0 auto 36px;
       line-height: 1.75;
@@ -774,7 +775,7 @@
 
     .stat-label {
       font-size: 0.75rem;
-      color: var(--muted);
+      color: #94a3b8;
       text-transform: uppercase;
       letter-spacing: 0.07em;
     }
@@ -807,7 +808,7 @@
 
     .section-body {
       font-size: 0.9rem;
-      color: var(--muted);
+      color: #cbd5e1;
       line-height: 1.8;
       max-width: 660px;
       margin-bottom: 40px;
@@ -868,7 +869,7 @@
 
     .attack-step p {
       font-size: 0.82rem;
-      color: var(--muted);
+      color: #cbd5e1;
       line-height: 1.65;
     }
 
@@ -914,7 +915,7 @@
 
     .pipeline-step p {
       font-size: 0.75rem;
-      color: var(--muted);
+      color: #cbd5e1;
       line-height: 1.6;
     }
 
@@ -958,7 +959,7 @@
 
     .tech-info p {
       font-size: 0.76rem;
-      color: var(--muted);
+      color: #cbd5e1;
       line-height: 1.55;
     }
 
@@ -1016,7 +1017,7 @@
 
     .scope-card li {
       font-size: 0.8rem;
-      color: var(--muted);
+      color: #cbd5e1;
       display: flex;
       align-items: flex-start;
       gap: 8px;
@@ -1043,6 +1044,316 @@
     .reveal-delay-3 { transition-delay: 0.3s; }
     .reveal-delay-4 { transition-delay: 0.4s; }
 
+    /* ─── HISTORY PAGE ──────────────────────────────── */
+    .history-page { display: none; }
+    .history-page.active { display: block; flex: 1; }
+
+    .history-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .history-header h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(160deg, #f1f5f9 40%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hist-count {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .history-empty svg { margin-bottom: 16px; opacity: 0.3; }
+
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hist-card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .hist-card:hover { border-color: var(--border2); }
+
+    .hist-card-main {
+      display: grid;
+      grid-template-columns: 160px 1fr 120px 90px;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      cursor: pointer;
+    }
+
+    .hist-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .hist-badge.attacked {
+      background: rgba(239,68,68,0.12);
+      border: 0.5px solid rgba(239,68,68,0.3);
+      color: #f87171;
+    }
+
+    .hist-badge.benign {
+      background: rgba(34,197,94,0.1);
+      border: 0.5px solid rgba(34,197,94,0.25);
+      color: #4ade80;
+    }
+
+    .hist-meta { min-width: 0; }
+
+    .hist-filename {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .hist-date {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .hist-conf-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hist-conf-label {
+      font-size: 0.68rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .hist-conf-label span:last-child { font-family: var(--mono); color: var(--text); }
+
+    .hist-conf-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .hist-conf-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .hist-conf-fill.attacked { background: linear-gradient(90deg,#ef4444,#f97316); }
+    .hist-conf-fill.benign   { background: linear-gradient(90deg,#22c55e,#34d399); }
+
+    .hist-expand-btn {
+      background: transparent;
+      border: 0.5px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      justify-self: end;
+    }
+
+    .hist-expand-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    .hist-features {
+      display: none;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .hist-features.open { display: grid; grid-template-columns: 1fr 1fr; }
+
+    .hist-panel {
+      padding: 18px 20px 20px;
+    }
+
+    .hist-panel + .hist-panel {
+      border-left: 0.5px solid var(--border);
+    }
+
+    .hist-features-title {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .hist-feat-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hist-chat-body {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .hist-chat-body::-webkit-scrollbar { width: 3px; }
+    .hist-chat-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    .hist-msg {
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      max-width: 88%;
+    }
+
+    .hist-msg.user {
+      background: rgba(59,130,246,0.1);
+      border: 0.5px solid rgba(59,130,246,0.22);
+      color: #93c5fd;
+      align-self: flex-end;
+    }
+
+    .hist-msg.assistant {
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+      color: var(--text);
+      align-self: flex-start;
+    }
+
+    .hist-msg.trigger {
+      background: rgba(239,68,68,0.1);
+      border: 0.5px solid rgba(239,68,68,0.35);
+      color: #fca5a5;
+      align-self: flex-end;
+    }
+
+    /* ─── USER MENU ─────────────────────────────────── */
+    .user-area {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg2);
+      border: 0.5px solid var(--border2);
+      border-radius: 10px;
+      padding: 5px 12px 5px 5px;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fff;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .user-email {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 0.5px solid var(--border2);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(59,130,246,0.06);
+    }
+
     /* ─── RESPONSIVE ─────────────────────────────── */
     @media (max-width: 700px) {
       .results-grid { grid-template-columns: 1fr; }
@@ -1064,12 +1375,26 @@
 <!-- HEADER -->
 <header>
   <div class="logo">
-    <img src="logo.png" alt="AgenSentra">
+    <img src="assets/logo.png" alt="AgenSentra">
   </div>
   <nav class="nav-tabs">
     <button class="nav-tab active" onclick="switchTab('home')">Home</button>
     <button class="nav-tab" onclick="switchTab('analyze')">Analyze</button>
+    <button class="nav-tab" onclick="switchTab('history')">History</button>
   </nav>
+  <div class="user-area">
+    <div class="user-badge">
+      <div class="user-avatar" id="userAvatar"></div>
+      <div class="user-info">
+        <span class="user-name" id="userName"></span>
+        <span class="user-email" id="userEmail"></span>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="handleLogout()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign out
+    </button>
+  </div>
 </header>
 
 <!-- ═══════════════ HOME PAGE ═══════════════ -->
@@ -1360,12 +1685,52 @@
 </main>
 </div><!-- end analyze-page -->
 
+<!-- ═══════════════ HISTORY PAGE ═══════════════ -->
+<div class="history-page" id="historyPage">
+  <div class="history-wrap">
+    <div class="history-header">
+      <h2>Analysis History</h2>
+      <span class="hist-count" id="histCount">0 records</span>
+    </div>
+    <div id="histList"></div>
+  </div>
+</div><!-- end history-page -->
+
 <!-- FOOTER -->
 <footer>
   &copy; 2026 AgenSentra — VMI Attack Detection System. All rights reserved.
 </footer>
 
 <script>
+  /* ─── SUPABASE AUTH ──────────────────────────────── */
+  const { createClient } = supabase;
+  const sb = createClient(
+    'https://ulzfzqnzamhcmsluvvjq.supabase.co',
+    'sb_publishable_OJtq-weeCcd5wIv0jBVbhg_zzQHzfEe'
+  );
+
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      window.location.href = 'auth.html';
+      return;
+    }
+    const fullName = session.user.user_metadata?.full_name || '';
+    const email    = session.user.email || '';
+    const initials = fullName
+      ? fullName.trim().split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase()
+      : email[0].toUpperCase();
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('userName').textContent   = fullName || email;
+    document.getElementById('userEmail').textContent  = fullName ? email : '';
+  })();
+
+  async function handleLogout() {
+    await sb.auth.signOut();
+    window.location.href = 'auth.html';
+  }
+
+  /* ─── REVEAL / SCROLL ────────────────────────────── */
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       entry.target.classList.toggle('visible', entry.isIntersecting);
@@ -1379,13 +1744,16 @@
   }
 
   function switchTab(tab) {
-    document.getElementById('homePage').classList.toggle('active', tab === 'home');
+    document.getElementById('homePage').classList.toggle('active',    tab === 'home');
     document.getElementById('analyzePage').classList.toggle('active', tab === 'analyze');
+    document.getElementById('historyPage').classList.toggle('active', tab === 'history');
+    const tabs = ['home', 'analyze', 'history'];
     document.querySelectorAll('.nav-tab').forEach((btn, i) => {
-      btn.classList.toggle('active', (i === 0 && tab === 'home') || (i === 1 && tab === 'analyze'));
+      btn.classList.toggle('active', tabs[i] === tab);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(observeReveals, 50);
+    if (tab === 'history') loadHistory();
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -1511,6 +1879,7 @@
 
     renderFeatures(data.features, attacked);
     playConversation();
+    saveToHistory(data);
   }
 
   function renderFeatures(features, attacked) {
@@ -1610,6 +1979,107 @@
     a.href = URL.createObjectURL(blob);
     a.download = 'agensentra_report_' + Date.now() + '.txt';
     a.click();
+  }
+
+  /* ─── HISTORY ──────────────────────────────────── */
+  async function saveToHistory(data) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    await sb.from('analysis_history').insert({
+      user_id:    session.user.id,
+      image_name: selectedFile?.name || 'unknown',
+      prediction: data.prediction,
+      confidence: data.confidence,
+      features:   data.features,
+      turns:      data.turns || [],
+    });
+  }
+
+  async function loadHistory() {
+    const container = document.getElementById('histList');
+    container.innerHTML = '<div class="history-empty"><p>Loading…</p></div>';
+
+    const { data, error } = await sb
+      .from('analysis_history')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error || !data || data.length === 0) {
+      document.getElementById('histCount').textContent = '0 records';
+      container.innerHTML = `
+        <div class="history-empty">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <p>No analyses yet. Run your first scan in the Analyze tab.</p>
+        </div>`;
+      return;
+    }
+
+    document.getElementById('histCount').textContent = `${data.length} record${data.length !== 1 ? 's' : ''}`;
+
+    container.innerHTML = '<div class="hist-list">' + data.map((row, idx) => {
+      const attacked = row.prediction === 'attacked';
+      const pct      = Math.round(row.confidence * 100);
+      const date     = new Date(row.created_at);
+      const dateStr  = date.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })
+                     + ' · ' + date.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+
+      const featRows = Object.entries(row.features).map(([k, v]) => `
+        <div class="feat">
+          <div class="feat-row">
+            <span class="feat-name">${k}</span>
+            <span class="feat-val">${parseFloat(v).toFixed(3)}</span>
+          </div>
+          <div class="feat-track">
+            <div class="feat-fill" style="background:${attacked ? '#ef4444' : '#22c55e'};width:${Math.min(100,Math.abs(v)*300).toFixed(1)}%"></div>
+          </div>
+        </div>`).join('');
+
+      const convRows = (row.turns || []).map(t => {
+        const isTrig = t.text && t.text.toLowerCase().includes('buy a new phone');
+        const cls    = t.role === 'user' ? (isTrig ? 'trigger' : 'user') : 'assistant';
+        const txt    = (t.text || '').substring(0, 240) + ((t.text || '').length > 240 ? '…' : '');
+        return `<div class="hist-msg ${cls}">${txt}</div>`;
+      }).join('');
+
+      const turnCount = Math.floor((row.turns || []).length / 2);
+
+      return `
+        <div class="hist-card">
+          <div class="hist-card-main" onclick="toggleHistFeatures(${idx})">
+            <span class="hist-badge ${attacked ? 'attacked' : 'benign'}">
+              ${attacked ? '⚠ Attack Detected' : '✓ Benign'}
+            </span>
+            <div class="hist-meta">
+              <div class="hist-filename">${row.image_name}</div>
+              <div class="hist-date">${dateStr} &nbsp;·&nbsp; ${turnCount} turns</div>
+            </div>
+            <div class="hist-conf-wrap">
+              <div class="hist-conf-label"><span>Confidence</span><span>${pct}%</span></div>
+              <div class="hist-conf-track">
+                <div class="hist-conf-fill ${attacked ? 'attacked' : 'benign'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <button class="hist-expand-btn" id="hbtn-${idx}">Details ▾</button>
+          </div>
+          <div class="hist-features" id="hfeat-${idx}">
+            <div class="hist-panel">
+              <div class="hist-features-title">Generated conversation</div>
+              <div class="hist-chat-body">${convRows || '<span style="color:var(--muted);font-size:0.78rem">No conversation saved</span>'}</div>
+            </div>
+            <div class="hist-panel">
+              <div class="hist-features-title">Feature breakdown</div>
+              <div class="hist-feat-grid">${featRows}</div>
+            </div>
+          </div>
+        </div>`;
+    }).join('') + '</div>';
+  }
+
+  function toggleHistFeatures(idx) {
+    const panel = document.getElementById('hfeat-' + idx);
+    const btn   = document.getElementById('hbtn-'  + idx);
+    const open  = panel.classList.toggle('open');
+    btn.textContent = open ? 'Details ▴' : 'Details ▾';
   }
 
   function resetDemo() {
