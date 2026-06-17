@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgenSentra — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #080c14;
+      --bg2:     #0d1220;
+      --bg3:     #111827;
+      --border:  rgba(99,120,180,0.18);
+      --border2: rgba(99,120,180,0.32);
+      --accent:  #3b82f6;
+      --accent2: #6366f1;
+      --danger:  #ef4444;
+      --success: #22c55e;
+      --text:    #e2e8f0;
+      --muted:   #64748b;
+      --mono:    'JetBrains Mono', monospace;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+    }
+
+    /* ─── ANIMATED GRADIENT ORBS ──────────────────── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(90px);
+    }
+
+    .orb-1 {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99,102,241,0.42) 0%, transparent 65%);
+      top: -160px;
+      right: -140px;
+      animation: orbFloat1 14s ease-in-out infinite;
+      animation-delay: -4s;
+    }
+
+    .orb-2 {
+      width: 560px;
+      height: 560px;
+      background: radial-gradient(circle, rgba(59,130,246,0.36) 0%, transparent 65%);
+      bottom: -140px;
+      left: -140px;
+      animation: orbFloat2 17s ease-in-out infinite;
+      animation-delay: -8s;
+    }
+
+    @keyframes orbFloat1 {
+      0%, 100% { transform: translate(0px,    0px); }
+      50%      { transform: translate(-320px, 280px); }
+    }
+
+    @keyframes orbFloat2 {
+      0%, 100% { transform: translate(0px,    0px); }
+      50%      { transform: translate(300px, -260px); }
+    }
+
+    /* ─── WRAP — no side padding so logo & card share exact width ── */
+    .auth-wrap {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── LOGO ─────────────────────────────────────── */
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-logo img {
+      height: 210px;
+      width: auto;
+      display: block;
+      margin: 0 auto 0 -24px;
+    }
+
+    /* ─── CARD ─────────────────────────────────────── */
+    .auth-card {
+      background: var(--bg2);
+      border: 0.5px solid var(--border2);
+      border-radius: 18px;
+      padding: 32px 28px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(99,102,241,0.55), transparent);
+    }
+
+    /* ─── CARD TITLE ───────────────────────────────── */
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 26px;
+    }
+
+    /* ─── ALERT ────────────────────────────────────── */
+    .alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+
+    .alert.error {
+      background: rgba(239,68,68,0.1);
+      border: 0.5px solid rgba(239,68,68,0.3);
+      color: #fca5a5;
+    }
+
+    .alert.success {
+      background: rgba(34,197,94,0.08);
+      border: 0.5px solid rgba(34,197,94,0.25);
+      color: #86efac;
+    }
+
+    /* ─── FORM ─────────────────────────────────────── */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg3);
+      border: 0.5px solid var(--border2);
+      border-radius: 9px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 0.875rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    .form-input::placeholder {
+      color: var(--muted);
+      opacity: 0.55;
+    }
+
+    /* ─── BUTTON ───────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 0 28px rgba(99,102,241,0.28);
+      margin-top: 6px;
+    }
+
+    .btn-submit:hover  { opacity: 0.9; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* ─── SWITCH LINK ──────────────────────────────── */
+    .switch-row {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .switch-row button {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      padding: 0;
+      margin-left: 4px;
+      transition: opacity 0.15s;
+    }
+
+    .switch-row button:hover { opacity: 0.8; text-decoration: underline; }
+
+    /* ─── NEURAL CANVAS ───────────────────────────── */
+    #neuralCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── SIGNUP EXTRA FIELDS ─────────────────────── */
+    .signup-only { display: none; }
+
+    /* ─── SPINNER ──────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <canvas id="neuralCanvas"></canvas>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="auth-wrap">
+
+    <div class="auth-logo">
+      <img src="assets/logo.png" alt="AgenSentra">
+    </div>
+
+    <div class="auth-card">
+      <div class="card-title" id="cardTitle">Welcome back</div>
+      <div class="card-subtitle" id="cardSubtitle">Sign in to your account to continue</div>
+
+      <div id="alertBox" class="alert"></div>
+
+      <form id="authForm" onsubmit="handleSubmit(event)">
+        <div class="form-group signup-only" id="nameGroup">
+          <label class="form-label" for="nameInput">Full name</label>
+          <input type="text" id="nameInput" class="form-input" placeholder="Your name" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="emailInput">Email address</label>
+          <input type="email" id="emailInput" class="form-input" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">Password</label>
+          <input type="password" id="passwordInput" class="form-input" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <div class="form-group signup-only" id="confirmGroup">
+          <label class="form-label" for="confirmInput">Re-enter password</label>
+          <input type="password" id="confirmInput" class="form-input" placeholder="••••••••" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
+      </form>
+
+      <div class="switch-row" id="switchRow">
+        Don't have an account?
+        <button onclick="switchMode('signup')">Sign up</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  (function () {
+    const canvas = document.getElementById('neuralCanvas');
+    const ctx    = canvas.getContext('2d');
+
+    const NODE_COUNT = 25;
+    const MAX_DIST   = 200;
+    const NODE_SPEED = 0.22;
+
+    let W, H, nodes;
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    function makeNode() {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = NODE_SPEED * (0.6 + Math.random() * 0.4);
+      return {
+        x:     Math.random() * W,
+        y:     Math.random() * H,
+        vx:    Math.cos(angle) * speed,
+        vy:    Math.sin(angle) * speed,
+        r:     Math.random() * 1.6 + 1,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() < 0.5 ? [99,102,241] : [139,92,246],
+      };
+    }
+
+    function init() {
+      resize();
+      nodes = Array.from({ length: NODE_COUNT }, makeNode);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      /* update nodes */
+      nodes.forEach(n => {
+        n.x     += n.vx;
+        n.y     += n.vy;
+        n.phase += 0.016;
+        if (n.x < 0)  { n.x = 0;  n.vx =  Math.abs(n.vx); }
+        if (n.x > W)  { n.x = W;  n.vx = -Math.abs(n.vx); }
+        if (n.y < 0)  { n.y = 0;  n.vy =  Math.abs(n.vy); }
+        if (n.y > H)  { n.y = H;  n.vy = -Math.abs(n.vy); }
+      });
+
+      /* connections */
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx   = nodes[j].x - nodes[i].x;
+          const dy   = nodes[j].y - nodes[i].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < MAX_DIST) {
+            const alpha = (1 - dist / MAX_DIST) * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.strokeStyle = `rgba(120,120,255,${alpha})`;
+            ctx.lineWidth   = 0.7;
+            ctx.stroke();
+          }
+        }
+      }
+
+      /* nodes — clean soft pulse, nothing else */
+      nodes.forEach(n => {
+        const pulse      = 0.5 + 0.5 * Math.sin(n.phase);
+        const [r, g, b]  = n.color;
+
+        /* soft outer glow */
+        const glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5);
+        glow.addColorStop(0, `rgba(${r},${g},${b},${0.22 * pulse})`);
+        glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 5, 0, Math.PI * 2);
+        ctx.fillStyle = glow;
+        ctx.fill();
+
+        /* core dot */
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${r},${g},${b},${0.65 + 0.35 * pulse})`;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', () => { resize(); });
+    init();
+    requestAnimationFrame(draw);
+  })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const { createClient } = supabase;
+    const sb = createClient(
+      'https://ulzfzqnzamhcmsluvvjq.supabase.co',
+      'sb_publishable_OJtq-weeCcd5wIv0jBVbhg_zzQHzfEe'
+    );
+
+    let mode = 'login';
+
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) window.location.href = 'index.html';
+    })();
+
+    function switchMode(newMode) {
+      mode = newMode;
+      const isSignup = newMode === 'signup';
+
+      document.getElementById('cardTitle').textContent    = isSignup ? 'Create an account' : 'Welcome back';
+      document.getElementById('cardSubtitle').textContent = isSignup ? 'Fill in the details below to get started' : 'Sign in to your account to continue';
+      document.getElementById('submitBtn').textContent    = isSignup ? 'Create Account' : 'Sign In';
+      document.getElementById('passwordInput').autocomplete = isSignup ? 'new-password' : 'current-password';
+
+      document.querySelectorAll('.signup-only').forEach(el => el.style.display = isSignup ? 'block' : 'none');
+      document.getElementById('nameInput').required    = isSignup;
+      document.getElementById('confirmInput').required = isSignup;
+
+      document.getElementById('switchRow').innerHTML = isSignup
+        ? `Already have an account? <button onclick="switchMode('login')">Sign in</button>`
+        : `Don't have an account? <button onclick="switchMode('signup')">Sign up</button>`;
+
+      document.getElementById('authForm').reset();
+      hideAlert();
+    }
+
+    function showAlert(msg, type) {
+      const el = document.getElementById('alertBox');
+      el.textContent = msg;
+      el.className = 'alert ' + type;
+      el.style.display = 'block';
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').style.display = 'none';
+    }
+
+    function setLoading(loading) {
+      const btn = document.getElementById('submitBtn');
+      if (loading) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner"></span>${mode === 'login' ? 'Signing in' : 'Creating account'}…`;
+      } else {
+        btn.disabled = false;
+        btn.textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+      }
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      const email    = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      hideAlert();
+
+      if (mode === 'signup') {
+        const name    = document.getElementById('nameInput').value.trim();
+        const confirm = document.getElementById('confirmInput').value;
+        if (password !== confirm) {
+          showAlert('Passwords do not match.', 'error');
+          return;
+        }
+        setLoading(true);
+        const { error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: name } }
+        });
+        if (error) {
+          showAlert(error.message, 'error');
+          setLoading(false);
+        } else {
+          showAlert('Account created! Check your email to confirm, then sign in.', 'success');
+          setLoading(false);
+          switchMode('login');
+        }
+      } else {
+        setLoading(true);
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          showAlert(error.message, 'error');
+          setLoading(false);
+        } else {
+          window.location.href = 'index.html';
+        }
+      }
+    }
+  </script>
+</body>
+</html>
